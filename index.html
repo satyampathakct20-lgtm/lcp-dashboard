@@ -618,9 +618,253 @@ li { margin: 3px 0; font-size: 12px; }
 }
 #cloudLoginDialog button { padding:8px 14px; border-radius:6px; cursor:pointer; }
 
+
+/* ==========================================
+   NUVOCO / LIMLA PLANT AUTH GATE OVERLAY
+   ========================================== */
+#plantAuthOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: linear-gradient(135deg, #0b2447 0%, #0f3d73 55%, #1e56a0 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.plant-auth-card {
+  width: 100%;
+  max-width: 430px;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 14px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.plant-auth-header {
+  background: #0f3d73;
+  color: #ffffff;
+  padding: 20px 24px;
+  text-align: center;
+  border-bottom: 3px solid #f59e0b;
+}
+.plant-auth-header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.plant-auth-header p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  opacity: 0.9;
+}
+.plant-auth-body {
+  padding: 22px 24px 24px;
+}
+.plant-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+.plant-auth-tab-btn {
+  border: none;
+  background: transparent;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+  cursor: pointer;
+}
+.plant-auth-tab-btn.active {
+  background: #ffffff;
+  color: #0f3d73;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+.plant-auth-field {
+  margin-bottom: 13px;
+}
+.plant-auth-field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #475569;
+  margin-bottom: 5px;
+}
+.plant-auth-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #0f172a;
+  background: #ffffff;
+}
+.plant-auth-input:focus {
+  outline: none;
+  border-color: #1e56a0;
+  box-shadow: 0 0 0 3px rgba(30, 86, 160, 0.15);
+}
+.plant-auth-btn {
+  width: 100%;
+  padding: 11px 14px;
+  border: none;
+  border-radius: 8px;
+  background: #1e56a0;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.plant-auth-btn:hover {
+  background: #0f3d73;
+}
+.plant-auth-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.plant-auth-btn-sec {
+  width: 100%;
+  padding: 8px 12px;
+  margin-top: 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.plant-auth-btn-sec:hover {
+  background: #e2e8f0;
+}
+.plant-auth-msg {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 7px;
+  font-size: 12px;
+  line-height: 1.4;
+  display: none;
+}
+.plant-auth-msg.error {
+  display: block;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+.plant-auth-msg.info {
+  display: block;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+.plant-auth-footer {
+  margin-top: 14px;
+  font-size: 11px;
+  color: #64748b;
+  text-align: center;
+}
+.plant-user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+.btn-plant-logout {
+  background: rgba(220, 38, 38, 0.85) !important;
+  border-color: rgba(254, 202, 202, 0.5) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+}
+.btn-plant-logout:hover {
+  background: #dc2626 !important;
+}
 </style>
 </head>
 <body>
+<!-- ==========================================
+     LIMLA CEMENT PLANT AUTHENTICATION GATE
+     ========================================== -->
+<div id="plantAuthOverlay">
+  <div class="plant-auth-card">
+    <div class="plant-auth-header">
+      <h2>LIMLA CEMENT PLANT</h2>
+      <p>Nuvoco Vistas Corp. Ltd. &bull; Approved Plant Personnel Only</p>
+    </div>
+    <div class="plant-auth-body">
+      <div class="plant-auth-tabs" id="plantAuthTabs">
+        <button type="button" class="plant-auth-tab-btn active" id="plantTabLogin" onclick="setPlantAuthMode('login')">Password Login</button>
+        <button type="button" class="plant-auth-tab-btn" id="plantTabOtp" onclick="setPlantAuthMode('otp')">First-Time / OTP</button>
+      </div>
+
+      <form id="plantFormLogin" onsubmit="handlePlantPasswordLogin(event)">
+        <div class="plant-auth-field">
+          <label for="plantLoginEmail">Official Nuvoco Email</label>
+          <input type="email" id="plantLoginEmail" class="plant-auth-input" placeholder="firstname.lastname@nuvoco.com" required autocomplete="email">
+        </div>
+        <div class="plant-auth-field">
+          <label for="plantLoginPassword">Password</label>
+          <input type="password" id="plantLoginPassword" class="plant-auth-input" placeholder="Enter your password" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="plant-auth-btn" id="plantBtnLoginSubmit">Sign In to Dashboard</button>
+        <button type="button" class="plant-auth-btn-sec" onclick="setPlantAuthMode('otp')">First time here or forgot password? Verify via Email OTP</button>
+      </form>
+
+      <div id="plantFormOtp" style="display:none;">
+        <div class="plant-auth-field">
+          <label for="plantOtpEmail">Approved Plant Nuvoco Email</label>
+          <input type="email" id="plantOtpEmail" class="plant-auth-input" placeholder="firstname.lastname@nuvoco.com" required autocomplete="email">
+        </div>
+        <button type="button" class="plant-auth-btn" id="plantBtnSendOtp" onclick="handlePlantSendOtp()">Send 6-Digit OTP to Nuvoco Mail</button>
+
+        <div id="plantOtpVerifyBox" style="display:none; margin-top:14px; padding-top:14px; border-top:1px dashed #cbd5e1;">
+          <div class="plant-auth-field">
+            <label for="plantOtpCode">Enter 6-Digit Code from Email</label>
+            <input type="text" id="plantOtpCode" class="plant-auth-input" placeholder="e.g. 482910" maxlength="8" inputmode="numeric" style="letter-spacing:3px; font-weight:700; text-align:center;">
+          </div>
+          <button type="button" class="plant-auth-btn" id="plantBtnVerifyOtp" onclick="handlePlantVerifyOtp()" style="background:#15803d;">Verify OTP &amp; Continue</button>
+        </div>
+      </div>
+
+      <form id="plantFormSetPassword" style="display:none;" onsubmit="handlePlantSavePassword(event)">
+        <div style="background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af; padding:10px 12px; border-radius:8px; font-size:12px; margin-bottom:14px;">
+          Email verified (<b id="plantVerifiedEmailLabel"></b>). Please set a password now so you can sign in directly next time without waiting for an OTP.
+        </div>
+        <div class="plant-auth-field">
+          <label for="plantNewPassword">Create Password (Min 6 characters)</label>
+          <input type="password" id="plantNewPassword" class="plant-auth-input" placeholder="Enter new password" minlength="6" required autocomplete="new-password">
+        </div>
+        <div class="plant-auth-field">
+          <label for="plantConfirmPassword">Confirm Password</label>
+          <input type="password" id="plantConfirmPassword" class="plant-auth-input" placeholder="Re-enter password" minlength="6" required autocomplete="new-password">
+        </div>
+        <button type="submit" class="plant-auth-btn" id="plantBtnSavePassword" style="background:#15803d;">Save Password &amp; Open Dashboard</button>
+      </form>
+
+      <div id="plantAuthMsg" class="plant-auth-msg"></div>
+
+      <div class="plant-auth-footer">
+        Restricted to approved Limla Cement Plant (LCP) personnel only.
+      </div>
+    </div>
+  </div>
+</div>
+
 
 <dialog id="cloudLoginDialog">
   <form id="cloudLoginForm">
@@ -941,6 +1185,8 @@ li { margin: 3px 0; font-size: 12px; }
     <option value="5">FY27 YTD</option>
   </select>
     <button onclick="window.print()" title="Print Dashboard">🖨️ Print</button>
+      <span class="plant-user-pill" id="plantUserBadge">Plant User</span>
+    <button type="button" class="btn-plant-logout" onclick="handlePlantLogout()" title="Sign out">Logout</button>
   </div>
 </div>
 
@@ -5056,6 +5302,301 @@ if (stockDropZone) {
   });
 }
 
+
+
+// ==========================================
+// LIMLA PLANT ALLOWLIST + FIRST-TIME OTP -> PASSWORD GATE
+// ==========================================
+let plantPendingOtpEmail = "";
+let plantForceSetPassword = false;
+
+function getPlantAuthClient() {
+  if (typeof cloudClient !== "undefined" && cloudClient) return cloudClient;
+  if (window.supabase && typeof SUPABASE_URL !== "undefined" && typeof SUPABASE_PUBLISHABLE_KEY !== "undefined") {
+    return window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  }
+  return null;
+}
+
+function showPlantAuthMsg(type, text) {
+  const el = document.getElementById("plantAuthMsg");
+  if (!el) return;
+  el.className = "plant-auth-msg " + type;
+  el.innerText = text;
+}
+
+function clearPlantAuthMsg() {
+  const el = document.getElementById("plantAuthMsg");
+  if (!el) return;
+  el.className = "plant-auth-msg";
+  el.innerText = "";
+}
+
+function setPlantAuthMode(mode) {
+  clearPlantAuthMsg();
+  const tabs = document.getElementById("plantAuthTabs");
+  const fLogin = document.getElementById("plantFormLogin");
+  const fOtp = document.getElementById("plantFormOtp");
+  const fSet = document.getElementById("plantFormSetPassword");
+  const bLogin = document.getElementById("plantTabLogin");
+  const bOtp = document.getElementById("plantTabOtp");
+
+  if (mode === "set_password") {
+    if (tabs) tabs.style.display = "none";
+    if (fLogin) fLogin.style.display = "none";
+    if (fOtp) fOtp.style.display = "none";
+    if (fSet) fSet.style.display = "block";
+    return;
+  }
+
+  if (tabs) tabs.style.display = "grid";
+  if (fSet) fSet.style.display = "none";
+  if (mode === "login") {
+    if (fLogin) fLogin.style.display = "block";
+    if (fOtp) fOtp.style.display = "none";
+    if (bLogin) bLogin.classList.add("active");
+    if (bOtp) bOtp.classList.remove("active");
+  } else {
+    if (fLogin) fLogin.style.display = "none";
+    if (fOtp) fOtp.style.display = "block";
+    if (bOtp) bOtp.classList.add("active");
+    if (bLogin) bLogin.classList.remove("active");
+    const typedEmail = document.getElementById("plantLoginEmail")?.value?.trim();
+    const otpInp = document.getElementById("plantOtpEmail");
+    if (typedEmail && otpInp && !otpInp.value) otpInp.value = typedEmail;
+  }
+}
+
+function showPlantGate() {
+  const ov = document.getElementById("plantAuthOverlay");
+  const dc = document.getElementById("dashContent");
+  if (ov) ov.style.display = "flex";
+  if (dc) dc.style.visibility = "hidden";
+  setPlantAuthMode("login");
+}
+
+function hidePlantGate(user) {
+  const ov = document.getElementById("plantAuthOverlay");
+  const dc = document.getElementById("dashContent");
+  const badge = document.getElementById("plantUserBadge");
+  if (ov) ov.style.display = "none";
+  if (dc) dc.style.visibility = "visible";
+  if (badge && user && user.email) {
+    badge.innerText = user.email.toLowerCase();
+  }
+}
+
+async function routePlantSession(session) {
+  if (!session || !session.user) {
+    showPlantGate();
+    return;
+  }
+  const user = session.user;
+  const meta = user.user_metadata || {};
+  if (plantForceSetPassword || meta.has_password !== true) {
+    const lbl = document.getElementById("plantVerifiedEmailLabel");
+    if (lbl) lbl.innerText = user.email || "";
+    setPlantAuthMode("set_password");
+    const ov = document.getElementById("plantAuthOverlay");
+    if (ov) ov.style.display = "flex";
+    return;
+  }
+  hidePlantGate(user);
+}
+
+async function handlePlantPasswordLogin(e) {
+  e.preventDefault();
+  clearPlantAuthMsg();
+  const client = getPlantAuthClient();
+  if (!client) {
+    showPlantAuthMsg("error", "Authentication service is not ready.");
+    return;
+  }
+  const email = document.getElementById("plantLoginEmail").value.trim().toLowerCase();
+  const password = document.getElementById("plantLoginPassword").value;
+  const btn = document.getElementById("plantBtnLoginSubmit");
+
+  if (!email.endsWith("@nuvoco.com")) {
+    showPlantAuthMsg("error", "Only approved @nuvoco.com plant email addresses are allowed.");
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerText = "Signing in...";
+  try {
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    if (error) {
+      showPlantAuthMsg("error", error.message || "Invalid email or password. Use First-Time / OTP if you have not set a password yet.");
+      return;
+    }
+    if (data && data.user) {
+      if (!data.user.user_metadata || data.user.user_metadata.has_password !== true) {
+        await client.auth.updateUser({ data: { has_password: true } });
+      }
+      hidePlantGate(data.user);
+    }
+  } catch (err) {
+    showPlantAuthMsg("error", err.message || "Sign-in failed.");
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "Sign In to Dashboard";
+  }
+}
+
+async function handlePlantSendOtp() {
+  clearPlantAuthMsg();
+  const client = getPlantAuthClient();
+  if (!client) {
+    showPlantAuthMsg("error", "Authentication service is not ready.");
+    return;
+  }
+  const email = document.getElementById("plantOtpEmail").value.trim().toLowerCase();
+  const btn = document.getElementById("plantBtnSendOtp");
+
+  if (!email || !email.endsWith("@nuvoco.com")) {
+    showPlantAuthMsg("error", "Please enter a valid @nuvoco.com email address from the Limla plant allowlist.");
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerText = "Sending OTP...";
+  try {
+    const { error } = await client.auth.signInWithOtp({
+      email: email,
+      options: { shouldCreateUser: true }
+    });
+    if (error) {
+      if (error.message && error.message.toLowerCase().includes("database error")) {
+        showPlantAuthMsg("error", "Access Denied: This email is not on the approved Limla Cement Plant allowlist.");
+      } else {
+        showPlantAuthMsg("error", error.message || "Could not send OTP.");
+      }
+      return;
+    }
+    plantPendingOtpEmail = email;
+    plantForceSetPassword = true;
+    const box = document.getElementById("plantOtpVerifyBox");
+    if (box) box.style.display = "block";
+    showPlantAuthMsg("info", "OTP sent to " + email + ". Check your Nuvoco inbox and enter the 6-digit code below.");
+  } catch (err) {
+    showPlantAuthMsg("error", err.message || "Failed to send OTP.");
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "Resend OTP to Nuvoco Mail";
+  }
+}
+
+async function handlePlantVerifyOtp() {
+  clearPlantAuthMsg();
+  const client = getPlantAuthClient();
+  if (!client) return;
+
+  const email = (plantPendingOtpEmail || document.getElementById("plantOtpEmail").value).trim().toLowerCase();
+  const token = document.getElementById("plantOtpCode").value.trim();
+  const btn = document.getElementById("plantBtnVerifyOtp");
+
+  if (!token) {
+    showPlantAuthMsg("error", "Please enter the OTP code from your email.");
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerText = "Verifying...";
+  try {
+    const { data, error } = await client.auth.verifyOtp({
+      email: email,
+      token: token,
+      type: "email"
+    });
+    if (error) {
+      showPlantAuthMsg("error", error.message || "Invalid or expired OTP code.");
+      return;
+    }
+    if (data && data.session) {
+      plantForceSetPassword = true;
+      const lbl = document.getElementById("plantVerifiedEmailLabel");
+      if (lbl) lbl.innerText = email;
+      setPlantAuthMode("set_password");
+    }
+  } catch (err) {
+    showPlantAuthMsg("error", err.message || "OTP verification failed.");
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "Verify OTP & Continue";
+  }
+}
+
+async function handlePlantSavePassword(e) {
+  e.preventDefault();
+  clearPlantAuthMsg();
+  const client = getPlantAuthClient();
+  if (!client) return;
+
+  const p1 = document.getElementById("plantNewPassword").value;
+  const p2 = document.getElementById("plantConfirmPassword").value;
+  const btn = document.getElementById("plantBtnSavePassword");
+
+  if (p1.length < 6) {
+    showPlantAuthMsg("error", "Password must be at least 6 characters long.");
+    return;
+  }
+  if (p1 !== p2) {
+    showPlantAuthMsg("error", "Passwords do not match. Please re-enter.");
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerText = "Saving Password...";
+  try {
+    const { data, error } = await client.auth.updateUser({
+      password: p1,
+      data: { has_password: true }
+    });
+    if (error) {
+      showPlantAuthMsg("error", error.message || "Failed to save password.");
+      return;
+    }
+    plantForceSetPassword = false;
+    if (data && data.user) {
+      hidePlantGate(data.user);
+    }
+  } catch (err) {
+    showPlantAuthMsg("error", err.message || "Failed to save password.");
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "Save Password & Open Dashboard";
+  }
+}
+
+async function handlePlantLogout() {
+  const client = getPlantAuthClient();
+  if (client) {
+    try { await client.auth.signOut(); } catch (e) {}
+  }
+  plantForceSetPassword = false;
+  plantPendingOtpEmail = "";
+  showPlantGate();
+}
+
+(async function initPlantAuthGate() {
+  showPlantGate();
+  const client = getPlantAuthClient();
+  if (!client) return;
+  try {
+    const { data } = await client.auth.getSession();
+    await routePlantSession(data ? data.session : null);
+    client.auth.onAuthStateChange(async (event, session) => {
+      if (event === "SIGNED_OUT") {
+        showPlantGate();
+      } else if (session) {
+        await routePlantSession(session);
+      }
+    });
+  } catch (err) {
+    console.error("Plant auth init error:", err);
+    showPlantGate();
+  }
+})();
 
 </script>
 
