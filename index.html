@@ -886,7 +886,7 @@ li { margin: 3px 0; font-size: 12px; }
     </div>
   </div>
   <div class="ct">
-    <button type="button" id="cloudSignInBtn" title="Sign in to publish Excel updates" style="display: inline-block;">☁ Admin Sign in</button>
+    <button type="button" id="cloudSignInBtn" title="Sign in to publish Excel updates" style="display: none;">☁ Admin Sign in</button>
     <button type="button" id="cloudSignOutBtn" style="display:none;">Sign out</button>
     <span id="cloudSyncStatus" style="font-size:11px;max-width:180px;">Live connection active</span>
     <label class="btn-upload" for="fileInput" style="display: none;">
@@ -3012,7 +3012,7 @@ function saveCurrentMonthTargets() {
   try {
     localStorage.setItem('limla_monthly_targets', JSON.stringify(TARGETS_STORE));
     localStorage.setItem('limla_targets_ts', String(Date.now()));
-    if (typeof cloudConfigured !== 'undefined' && cloudConfigured && cloudUser) {
+    if (typeof cloudConfigured !== 'undefined' && cloudConfigured && isLcpAdminUser()) {
       cloudSavePlantData(DATA).catch(e => console.warn('Cloud target sync failed:', e));
     }
     alert('✅ Targets for ' + selMonth + ' saved successfully! They are now active in the Operations Dashboard Target column.');
@@ -3582,7 +3582,7 @@ function renderQualityDataCard() {
 }
 
 function toggleManualEditor(section, forceState) {
-  if (forceState !== false && typeof cloudConfigured !== 'undefined' && cloudConfigured && !cloudUser) {
+  if (forceState !== false && typeof cloudConfigured !== 'undefined' && cloudConfigured && !isLcpAdminUser()) {
     alert("Please sign in as Admin first to edit this section.");
     return;
   }
@@ -3648,7 +3648,7 @@ function toggleManualEditor(section, forceState) {
 }
 
 function saveManualSectionData(section) {
-  if (typeof cloudConfigured !== 'undefined' && cloudConfigured && !cloudUser) {
+  if (typeof cloudConfigured !== 'undefined' && cloudConfigured && !isLcpAdminUser()) {
     alert("Please sign in as Admin first to save changes.");
     return;
   }
@@ -3695,7 +3695,7 @@ function saveManualSectionData(section) {
   toggleManualEditor(section, false);
   renderDashboard();
   const label = isQuality ? 'Quality Data' : 'Labour Productivity, TAT, CO₂ & Water';
-  if (typeof cloudConfigured !== 'undefined' && cloudConfigured && cloudUser) {
+  if (typeof cloudConfigured !== 'undefined' && cloudConfigured && isLcpAdminUser()) {
     cloudSavePlantData(DATA)
       .then(() => showSaveToast(`✅ ${label} saved & published to cloud!`))
       .catch(err => showSaveToast(`⚠️ Saved locally, cloud sync failed: ${err.message}`));
@@ -4508,8 +4508,8 @@ function handleExcelUpload(file) {
       };
 
       if (cloudConfigured) {
-        if (!cloudUser) {
-          throw new Error("Sign in as an authorized admin before publishing.");
+        if (!isLcpAdminUser()) {
+          throw new Error("Access Denied: Only Satyam Pathak (satyam.pathak@nuvoco.com) can upload Excel updates.");
         }
         await cloudSavePlantData(DATA);
       } else {
@@ -4555,6 +4555,10 @@ dropZone.addEventListener('drop', (e) => {
   e.preventDefault();
   dropZone.classList.remove('dragover');
   if (e.dataTransfer.files.length) {
+    if (!isLcpAdminUser()) {
+      alert("Access Denied: Only Satyam Pathak can upload Excel files.");
+      return;
+    }
     handleExcelUpload(e.dataTransfer.files[0]);
   }
 });
@@ -4572,40 +4576,49 @@ let cloudClient = null;
 let cloudUser = null;
 let cloudLoadInProgress = false;
 
+const LCP_ADMIN_EMAILS = ["satyam.pathak@nuvoco.com"];
+
+function isLcpAdminUser(user) {
+  const u = user || cloudUser;
+  if (!u || !u.email) return false;
+  return LCP_ADMIN_EMAILS.includes(u.email.trim().toLowerCase());
+}
+
 function setCloudStatus(text) {
   const el = document.getElementById("cloudSyncStatus");
   if (el) el.textContent = text;
 }
 
 function updateCloudControls() {
+  const isAdmin = isLcpAdminUser(cloudUser);
   const signIn = document.getElementById("cloudSignInBtn");
   const signOut = document.getElementById("cloudSignOutBtn");
   const uploadLabel = document.querySelector('label[for="fileInput"]');
   const stockUploadLabel = document.querySelector('label[for="stockFileInput"]');
-  if (signIn) signIn.style.display = cloudUser ? "none" : "inline-block";
-  if (signOut) signOut.style.display = cloudUser ? "inline-block" : "none";
+  if (signIn) signIn.style.display = "none";
+  if (signOut) signOut.style.display = "none";
   const dropZoneEl = document.getElementById("dropZone");
   if (dropZoneEl && cloudConfigured) {
-    dropZoneEl.style.display = cloudUser ? "flex" : "none";
+    dropZoneEl.style.display = isAdmin ? "flex" : "none";
   }
   if (uploadLabel && cloudConfigured) {
-    uploadLabel.style.display = cloudUser ? "inline-flex" : "none";
+    uploadLabel.style.display = isAdmin ? "inline-flex" : "none";
   }
   if (stockUploadLabel && cloudConfigured) {
-    stockUploadLabel.style.display = cloudUser ? "inline-flex" : "none";
+    stockUploadLabel.style.display = isAdmin ? "inline-flex" : "none";
   }
   const btnEditQ = document.getElementById("btnEditQuality");
   const btnEditP = document.getElementById("btnEditProdTat");
-  if (btnEditQ && cloudConfigured) btnEditQ.style.display = cloudUser ? "inline-block" : "none";
-  if (btnEditP && cloudConfigured) btnEditP.style.display = cloudUser ? "inline-block" : "none";
-  if (cloudConfigured && !cloudUser) {
+  if (btnEditQ && cloudConfigured) btnEditQ.style.display = isAdmin ? "inline-block" : "none";
+  if (btnEditP && cloudConfigured) btnEditP.style.display = isAdmin ? "inline-block" : "none";
+  if (cloudConfigured && !isAdmin) {
     const qp = document.getElementById("qualityEditPanel");
     const pp = document.getElementById("prodTatEditPanel");
     if (qp) qp.style.display = "none";
     if (pp) pp.style.display = "none";
   }
   if (cloudConfigured) {
-    setCloudStatus(cloudUser ? "Admin signed in · shared sync enabled" : "Public view · sign in to upload");
+    setCloudStatus(isAdmin ? "Admin (Satyam Pathak) · shared sync enabled" : "Read-only plant view");
   } else {
     setCloudStatus("Cloud not configured · uploads stay in this browser");
   }
@@ -4826,8 +4839,8 @@ function updateFileStatusDisplay() {
 }
 
 async function resetPlantDataToDefault() {
-  if (cloudConfigured && !cloudUser) {
-    alert("Sign in as an authorized cloud admin before resetting shared data.");
+  if (cloudConfigured && !isLcpAdminUser()) {
+    alert("Access Denied: Only Satyam Pathak can reset shared data.");
     return;
   }
   if (!checkAdminPassword("Enter password to Reset to Baseline Data:")) {
@@ -5244,8 +5257,8 @@ function handleStockExcelUpload(file) {
         DATA.closing_stock.clinker = Number(clkMatch.closing || 0);
       }
       if (cloudConfigured) {
-        if (!cloudUser) {
-          throw new Error("Sign in as an authorized admin before publishing stock updates.");
+        if (!isLcpAdminUser()) {
+          throw new Error("Access Denied: Only Satyam Pathak (satyam.pathak@nuvoco.com) can upload Stock updates.");
         }
         await cloudSavePlantData(DATA);
       }
@@ -5289,7 +5302,10 @@ if (stockDropZone) {
   stockDropZone.addEventListener('drop', (e) => {
     e.preventDefault();
     stockDropZone.classList.remove('dragover');
-    if (e.dataTransfer.files.length) handleStockExcelUpload(e.dataTransfer.files[0]);
+    if (e.dataTransfer.files.length) {
+      if (!isLcpAdminUser()) { alert("Access Denied: Only Satyam Pathak can upload Stock Excel files."); return; }
+      handleStockExcelUpload(e.dataTransfer.files[0]);
+    }
   });
 }
 
@@ -5360,8 +5376,15 @@ function hidePlantGate(user) {
   const badge = document.getElementById("plantUserBadge");
   if (ov) ov.style.display = "none";
   if (dc) dc.style.visibility = "visible";
+  if (user) {
+    cloudUser = user;
+  }
   if (badge && user && user.email) {
-    badge.innerText = user.email.toLowerCase();
+    const em = user.email.toLowerCase();
+    badge.innerText = isLcpAdminUser(user) ? em + " (Admin)" : em;
+  }
+  if (typeof updateCloudControls === "function") {
+    updateCloudControls();
   }
 }
 
